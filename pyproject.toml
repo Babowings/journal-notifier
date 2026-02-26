@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "journal-notifier"
+version = "0.1.0"
+description = "Daily paper notifier with QQ bot and email push"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "apscheduler==3.10.4",
+    "feedparser==6.0.11",
+    "python-dotenv==1.0.1",
+    "requests==2.32.3",
+    "qq-botpy",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "pydantic>=2.0",
+]
+
+[project.scripts]
+journal-notifier = "journal_notifier.cli:main"
+journal-notifier-web = "journal_notifier.server:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

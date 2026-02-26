@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Journal Notifier</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h1>Journal Notifier</h1>
+        <p>论文更新情报系统</p>
+      </div>
+      <ul class="sidebar-nav">
+        <li><a href="#dashboard" class="active" data-page="dashboard">
+            <span class="nav-icon">◈</span> 仪表盘
+          </a></li>
+        <li><a href="#journals" data-page="journals">
+            <span class="nav-icon">◉</span> 期刊管理
+          </a></li>
+        <li><a href="#keywords" data-page="keywords">
+            <span class="nav-icon">◎</span> 关键词
+          </a></li>
+        <li><a href="#settings" data-page="settings">
+            <span class="nav-icon">⚙</span> 推送设置
+          </a></li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- ─── Dashboard ─────────────────────────────────────── -->
+      <section id="page-dashboard" class="page active">
+        <div class="page-header">
+          <h2>仪表盘</h2>
+          <p>运行状态与快捷操作</p>
+        </div>
+
+        <div class="dash-stats">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-journals">—</div>
+            <div class="stat-label">关注期刊</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-keywords">—</div>
+            <div class="stat-label">关键词规则</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-channels">—</div>
+            <div class="stat-label">推送通道</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">▶ 手动检查推送</div>
+          <p style="color:var(--text-secondary);font-size:13px;margin-bottom:16px;">
+            立即检查最近论文更新，匹配后推送到已开启的通知渠道
+          </p>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <button class="btn btn-success" id="btn-run" onclick="triggerRun()">立即运行</button>
+            <span class="status-badge idle" id="run-status-badge">空闲</span>
+          </div>
+          <div id="run-result" style="display:none;margin-top:16px;">
+            <div class="card-title" style="font-size:14px;">运行结果</div>
+            <div class="log-output" id="run-output"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Journals ──────────────────────────────────────── -->
+      <section id="page-journals" class="page">
+        <div class="page-header">
+          <h2>期刊管理</h2>
+          <p>管理关注的学术期刊及其 RSS 订阅源</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">✚ 添加期刊</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>期刊名称</label>
+              <input type="text" id="journal-name" placeholder="如：New Media & Society">
+            </div>
+            <div class="form-group">
+              <label>RSS URL</label>
+              <input type="text" id="journal-rss" placeholder="https://...">
+            </div>
+            <button class="btn btn-primary" onclick="addJournal()" style="margin-bottom:0;">添加</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">期刊列表 <span
+              style="color:var(--text-muted);font-family:var(--font-body);font-weight:400;font-size:13px;"
+              id="journal-count"></span></div>
+          <ul class="item-list" id="journal-list">
+            <li class="empty-state">
+              <div class="empty-icon">◉</div>
+              <p>暂无期刊，请添加</p>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ─── Keywords ──────────────────────────────────────── -->
+      <section id="page-keywords" class="page">
+        <div class="page-header">
+          <h2>关键词</h2>
+          <p>按作者、标题、摘要设置过滤规则（支持正则表达式）</p>
+        </div>
+
+        <div class="keyword-grid">
+          <div class="keyword-section" id="kw-section-author">
+            <h4>◈ Author 作者</h4>
+            <div class="kw-tags" id="kw-tags-author"></div>
+            <div class="kw-add-row">
+              <input type="text" id="kw-input-author" placeholder="如：J.* Smith">
+              <button class="btn btn-primary" onclick="addKeyword('author')">+</button>
+            </div>
+          </div>
+          <div class="keyword-section" id="kw-section-title">
+            <h4>◈ Title 标题</h4>
+            <div class="kw-tags" id="kw-tags-title"></div>
+            <div class="kw-add-row">
+              <input type="text" id="kw-input-title" placeholder="如：deep learning">
+              <button class="btn btn-primary" onclick="addKeyword('title')">+</button>
+            </div>
+          </div>
+          <div class="keyword-section" id="kw-section-abstract">
+            <h4>◈ Abstract 摘要</h4>
+            <div class="kw-tags" id="kw-tags-abstract"></div>
+            <div class="kw-add-row">
+              <input type="text" id="kw-input-abstract" placeholder="如：social media">
+              <button class="btn btn-primary" onclick="addKeyword('abstract')">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Settings ──────────────────────────────────────── -->
+      <section id="page-settings" class="page">
+        <div class="page-header">
+          <h2>推送设置</h2>
+          <p>配置通知渠道、AI 过滤和推送时间</p>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📡 通知渠道</div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">QQ 机器人推送</div>
+              <div class="toggle-desc">通过 QQ 机器人发送论文更新（需在 .env 中配置 QQ_APP_ID 等）</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="set-NOTIFY_QQ">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <div class="toggle-label">邮件推送</div>
+              <div class="toggle-desc">通过 SMTP 邮件发送论文更新（需在 .env 中配置 SMTP 信息）</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="set-NOTIFY_EMAIL">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">✉️ 收件人</div>
+          <div class="form-group">
+            <label>邮件收件人（多个用逗号分隔）</label>
+            <input type="text" id="set-EMAIL_TO" placeholder="user@example.com, other@example.com">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">📰 订阅设置</div>
+          <div class="form-group">
+            <label>回溯天数（抓取多少天内的更新）</label>
+            <input type="number" id="set-DAYS_BACK" placeholder="1">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">🤖 AI 过滤</div>
+          <p style="color:var(--text-secondary);font-size:13px;margin-bottom:16px;">
+            系统会用 AI 判断每篇论文与你研究方向的相关性，只推送强相关的论文。不填则跳过 AI 过滤
+          </p>
+          <div class="settings-grid">
+            <div class="form-group">
+              <label>我的研究方向</label>
+              <input type="text" id="set-LLM_RELEVANCE_TOPIC" placeholder="如：社交媒体传播、新媒体与公共舆论">
+            </div>
+            <div class="form-group">
+              <label>相关性阈值（0-1，越高越严格）</label>
+              <input type="text" id="set-LLM_RELEVANCE_SCORE_THRESHOLD" placeholder="0.70">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">⏰ 自动推送时间</div>
+          <p style="color:var(--text-secondary);font-size:13px;margin-bottom:16px;">
+            系统每天在设定时间自动检查并推送论文更新
+          </p>
+          <div class="settings-grid">
+            <div class="form-group">
+              <label>每日推送时间</label>
+              <input type="text" id="set-RUN_TIME" placeholder="09:00">
+            </div>
+            <div class="form-group">
+              <label>时区</label>
+              <input type="text" id="set-TIMEZONE" placeholder="Asia/Shanghai">
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px;">
+          <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>

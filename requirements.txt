@@ -1,0 +1,8 @@
+apscheduler==3.10.4
+feedparser==6.0.11
+python-dotenv==1.0.1
+requests==2.32.3
+qq-botpy
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.0

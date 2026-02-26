@@ -1,0 +1,10 @@
+.env
+keywords.txt
+logs/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
